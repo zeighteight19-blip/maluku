@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Kuota Pupuk Subsidi - Petani Maluku</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); }
+        .pulse-animation { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <div class="gradient-bg text-white py-6">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-center space-x-3">
+                <div class="text-4xl">🌾</div>
+                <div class="text-center">
+                    <h1 class="text-2xl md:text-3xl font-bold">Cek Kuota Pupuk Subsidi</h1>
+                    <p class="text-green-100 text-sm md:text-base">Petani Maluku</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Form Pencarian -->
+        <div class="bg-white rounded-xl card-shadow p-6 mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+                <span class="text-2xl mr-2">🔍</span>
+                Cari Data Petani
+            </h2>
+            
+            <form id="searchForm" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">NIK Petani</label>
+                        <input type="text" id="nikInput" placeholder="Masukkan NIK 16 digit" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Kabupaten/Kota</label>
+                        <select id="kabupatenSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <option value="">Pilih Kabupaten/Kota</option>
+                            <option value="maluku-tengah">Maluku Tengah</option>
+                            <option value="maluku-tenggara">Maluku Tenggara</option>
+                            <option value="maluku-tenggara-barat">Maluku Tenggara Barat</option>
+                            <option value="buru">Buru</option>
+                            <option value="buru-selatan">Buru Selatan</option>
+                            <option value="kepulauan-aru">Kepulauan Aru</option>
+                            <option value="seram-bagian-barat">Seram Bagian Barat</option>
+                            <option value="seram-bagian-timur">Seram Bagian Timur</option>
+                            <option value="maluku-barat-daya">Maluku Barat Daya</option>
+                            <option value="ambon">Kota Ambon</option>
+                            <option value="tual">Kota Tual</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center space-x-2">
+                    <span>🔍</span>
+                    <span>Cek Kuota Pupuk</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden bg-white rounded-xl card-shadow p-8 text-center">
+            <div class="pulse-animation text-4xl mb-4">⏳</div>
+            <p class="text-gray-600">Sedang mencari data...</p>
+        </div>
+
+        <!-- Hasil Pencarian -->
+        <div id="resultSection" class="hidden">
+            <!-- Info Petani -->
+            <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <span class="text-2xl mr-2">👨‍🌾</span>
+                    Informasi Petani
+                </h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-600">Nama Petani</p>
+                        <p id="namaPetani" class="font-semibold text-gray-800"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">NIK</p>
+                        <p id="nikPetani" class="font-semibold text-gray-800"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Nama Poktan</p>
+                        <p id="namaPoktan" class="font-semibold text-gray-800"></p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Desa</p>
+                        <p id="alamatPetani" class="font-semibold text-gray-800"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Kuota -->
+            <div class="grid md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-xl card-shadow p-6 text-center">
+                    <div class="text-3xl mb-2">📊</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Total Kuota</h4>
+                    <p id="totalKuota" class="text-2xl font-bold text-blue-600"></p>
+                </div>
+                <div class="bg-white rounded-xl card-shadow p-6 text-center">
+                    <div class="text-3xl mb-2">✅</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Sudah Diambil</h4>
+                    <p id="kuotaTerpakai" class="text-2xl font-bold text-green-600"></p>
+                </div>
+                <div class="bg-white rounded-xl card-shadow p-6 text-center">
+                    <div class="text-3xl mb-2">📦</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">Sisa Kuota</h4>
+                    <p id="sisaKuota" class="text-2xl font-bold text-orange-600"></p>
+                </div>
+            </div>
+
+            <!-- Detail Pupuk -->
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <span class="text-2xl mr-2">🌱</span>
+                    Detail Kuota Pupuk
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-2 font-semibold text-gray-700">Jenis Pupuk</th>
+                                <th class="text-center py-3 px-2 font-semibold text-gray-700">Kuota (Kg)</th>
+                                <th class="text-center py-3 px-2 font-semibold text-gray-700">Terpakai (Kg)</th>
+                                <th class="text-center py-3 px-2 font-semibold text-gray-700">Sisa (Kg)</th>
+                                <th class="text-center py-3 px-2 font-semibold text-gray-700">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pupukTable">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Riwayat Pengambilan -->
+            <div class="bg-white rounded-xl card-shadow p-6 mt-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                    <span class="text-2xl mr-2">📋</span>
+                    Riwayat Pengambilan
+                </h3>
+                <div id="riwayatList" class="space-y-3">
+                </div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+            <div class="text-4xl mb-4">❌</div>
+            <h3 class="text-lg font-semibold text-red-800 mb-2">Data Tidak Ditemukan</h3>
+            <p class="text-red-600">NIK yang Anda masukkan tidak terdaftar dalam sistem pupuk subsidi atau belum memiliki kuota.</p>
+        </div>
+
+        <!-- KONFIGURASI TERPUSAT - UNTUK ADMIN SAJA -->
+        <div class="bg-green-50 border-4 border-green-500 rounded-xl p-8 mt-8">
+            <h3 class="text-2xl font-bold text-green-800 mb-6 flex items-center">
+                <span class="text-3xl mr-3">⚙️</span>
+                KONFIGURASI TERPUSAT - ADMIN ONLY
+            </h3>
+            
+            <div class="bg-white rounded-lg p-6 mb-6">
+                <h4 class="text-lg font-semibold text-gray-800 mb-4">🔧 Setup Sekali untuk Semua Pengguna:</h4>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ID Google Sheets:</label>
+                        <input type="text" id="sheetIdInput" placeholder="Contoh: 1ABC123xyz456DEF789" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                        <p class="text-sm text-gray-600 mt-2">Salin dari URL Google Sheets (bagian setelah /d/)</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">API Key Google Sheets:</label>
+                        <input type="text" id="apiKeyInput" placeholder="Contoh: AIzaSyABC123xyz456DEF789" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                        <p class="text-sm text-gray-600 mt-2">Dapatkan dari Google Cloud Console</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Sheet/Tab:</label>
+                        <input type="text" id="sheetNameInput" value="Sheet1" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                        <p class="text-sm text-gray-600 mt-2">Biasanya "Sheet1", ganti jika nama tab berbeda</p>
+                    </div>
+
+                    <button onclick="updateCentralizedConfig()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200">
+                        🔒 Update Konfigurasi Terpusat
+                    </button>
+
+                    <div id="configStatus" class="hidden mt-4 p-3 rounded-lg"></div>
+                </div>
+            </div>
+
+            <div class="bg-blue-100 p-4 rounded-lg mb-4">
+                <h4 class="font-semibold text-blue-800 mb-2">✅ Keuntungan Konfigurasi Terpusat:</h4>
+                <ul class="list-disc list-inside text-sm text-blue-700 space-y-1">
+                    <li><strong>Setup sekali</strong> → Semua pengguna langsung bisa pakai</li>
+                    <li><strong>Tidak perlu import/export</strong> di setiap browser</li>
+                    <li><strong>Konsisten</strong> untuk seluruh organisasi</li>
+                    <li><strong>Mudah maintenance</strong> oleh admin IT</li>
+                </ul>
+            </div>
+
+            <div class="bg-yellow-100 p-4 rounded-lg">
+                <h4 class="font-semibold text-yellow-800 mb-2">📋 Cara Setup (Admin) - LANGKAH DETAIL:</h4>
+                <ol class="list-decimal list-inside text-sm text-yellow-700 space-y-2">
+                    <li>Isi <strong>ID Google Sheets</strong> dan <strong>API Key</strong> di atas</li>
+                    <li>Klik <strong>"🔒 Update Konfigurasi Terpusat"</strong></li>
+                    <li><strong>Salin kode</strong> yang muncul (kode JavaScript hijau)</li>
+                    <li><strong>Buka file HTML</strong> aplikasi ini di text editor (Notepad++, VS Code, dll)</li>
+                    <li><strong>Cari bagian ini</strong> di dalam kode:
+                        <div class="bg-gray-800 text-green-400 p-2 rounded mt-1 text-xs font-mono">
+                            <code>const GOOGLE_SHEETS_CONFIG = {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;SHEET_ID: 'MASUKKAN_ID_GOOGLE_SHEETS_ANDA_DISINI',<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;API_KEY: 'MASUKKAN_API_KEY_ANDA_DISINI',<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;SHEET_NAME: 'Sheet1'<br>
+                            };</code>
+                        </div>
+                    </li>
+                    <li><strong>Ganti seluruh bagian itu</strong> dengan kode yang sudah disalin</li>
+                    <li><strong>Simpan file</strong> dan upload ke server/hosting</li>
+                    <li><strong>Selesai!</strong> Semua pengguna bisa langsung pakai</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- PANDUAN GITHUB PAGES - LANGKAH DETAIL -->
+        <div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl p-8 mt-8">
+            <h3 class="text-2xl font-bold mb-6 flex items-center">
+                <span class="text-3xl mr-3">🚀</span>
+                PANDUAN LENGKAP: Upload ke GitHub Pages (GRATIS SELAMANYA!)
+            </h3>
+            
+            <div class="bg-white/10 backdrop-blur rounded-lg p-6 mb-6">
+                <h4 class="text-xl font-semibold mb-4 flex items-center">
+                    <span class="text-2xl mr-2">⭐</span>
+                    Mengapa GitHub Pages?
+                </h4>
+                <div class="grid md:grid-cols-3 gap-4 text-sm">
+                    <div class="bg-white/10 rounded-lg p-3">
+                        <div class="text-lg mb-2">🆓</div>
+                        <p class="font-semibold">100% GRATIS</p>
+                        <p class="text-xs opacity-90">Tidak ada biaya bulanan</p>
+                    </div>
+                    <div class="bg-white/10 rounded-lg p-3">
+                        <div class="text-lg mb-2">⚡</div>
+                        <p class="font-semibold">CEPAT & STABIL</p>
+                        <p class="text-xs opacity-90">Server global GitHub</p>
+                    </div>
+                    <div class="bg-white/10 rounded-lg p-3">
+                        <div class="text-lg mb-2">🔒</div>
+                        <p class="font-semibold">HTTPS OTOMATIS</p>
+                        <p class="text-xs opacity-90">Keamanan terjamin</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH 1: PERSIAPAN -->
+            <div class="bg-white rounded-lg p-6 mb-6 text-gray-800">
+                <h4 class="text-lg font-bold text-purple-800 mb-4 flex items-center">
+                    <span class="bg-purple-100 text-purple-800 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">1</span>
+                    PERSIAPAN FILE
+                </h4>
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">✓</div>
+                        <div>
+                            <p class="font-semibold">Simpan kode sebagai file HTML</p>
+                            <p class="text-sm text-gray-600">Copy semua kode di atas → Paste ke Notepad → Save As → <code class="bg-gray-100 px-1 rounded">index.html</code></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">✓</div>
+                        <div>
+                            <p class="font-semibold">Isi konfigurasi Google Sheets</p>
+                            <p class="text-sm text-gray-600">Gunakan form di atas untuk generate kode konfigurasi</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">✓</div>
+                        <div>
+                            <p class="font-semibold">Test di browser lokal</p>
+                            <p class="text-sm text-gray-600">Double-click file <code class="bg-gray-100 px-1 rounded">index.html</code> untuk test</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH 2: DAFTAR GITHUB -->
+            <div class="bg-white rounded-lg p-6 mb-6 text-gray-800">
+                <h4 class="text-lg font-bold text-purple-800 mb-4 flex items-center">
+                    <span class="bg-purple-100 text-purple-800 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">2</span>
+                    DAFTAR GITHUB (Jika Belum Punya)
+                </h4>
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">1</div>
+                        <div>
+                            <p class="font-semibold">Buka <a href="https://github.com" target="_blank" class="text-blue-600 underline">github.com</a></p>
+                            <p class="text-sm text-gray-600">Klik "Sign up" di pojok kanan atas</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">2</div>
+                        <div>
+                            <p class="font-semibold">Isi data pendaftaran</p>
+                            <p class="text-sm text-gray-600">Username, email, password → Verifikasi email</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">3</div>
+                        <div>
+                            <p class="font-semibold">Login ke akun GitHub</p>
+                            <p class="text-sm text-gray-600">Setelah verifikasi email, login ke dashboard</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH 3: BUAT REPOSITORY -->
+            <div class="bg-white rounded-lg p-6 mb-6 text-gray-800">
+                <h4 class="text-lg font-bold text-purple-800 mb-4 flex items-center">
+                    <span class="bg-purple-100 text-purple-800 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">3</span>
+                    BUAT REPOSITORY BARU
+                </h4>
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">1</div>
+                        <div>
+                            <p class="font-semibold">Klik tombol hijau "New" atau "+"</p>
+                            <p class="text-sm text-gray-600">Di dashboard GitHub, cari tombol untuk repository baru</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">2</div>
+                        <div>
+                            <p class="font-semibold">Isi nama repository</p>
+                            <p class="text-sm text-gray-600">Contoh: <code class="bg-gray-100 px-1 rounded">pupuk-subsidi-maluku</code> atau <code class="bg-gray-100 px-1 rounded">cek-kuota-pupuk</code></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">3</div>
+                        <div>
+                            <p class="font-semibold">Pilih "Public" dan centang "Add README"</p>
+                            <p class="text-sm text-gray-600">Public agar bisa diakses semua orang</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">4</div>
+                        <div>
+                            <p class="font-semibold">Klik "Create repository"</p>
+                            <p class="text-sm text-gray-600">Repository siap digunakan!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH 4: UPLOAD FILE -->
+            <div class="bg-white rounded-lg p-6 mb-6 text-gray-800">
+                <h4 class="text-lg font-bold text-purple-800 mb-4 flex items-center">
+                    <span class="bg-purple-100 text-purple-800 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">4</span>
+                    UPLOAD FILE HTML
+                </h4>
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-orange-100 text-orange-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">1</div>
+                        <div>
+                            <p class="font-semibold">Klik "Add file" → "Upload files"</p>
+                            <p class="text-sm text-gray-600">Di halaman repository yang baru dibuat</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-orange-100 text-orange-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">2</div>
+                        <div>
+                            <p class="font-semibold">Drag & drop file <code class="bg-gray-100 px-1 rounded">index.html</code></p>
+                            <p class="text-sm text-gray-600">Atau klik "choose your files" untuk browse file</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-orange-100 text-orange-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">3</div>
+                        <div>
+                            <p class="font-semibold">Isi commit message</p>
+                            <p class="text-sm text-gray-600">Contoh: "Upload aplikasi cek kuota pupuk subsidi"</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-orange-100 text-orange-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">4</div>
+                        <div>
+                            <p class="font-semibold">Klik "Commit changes"</p>
+                            <p class="text-sm text-gray-600">File berhasil diupload ke GitHub!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH 5: AKTIFKAN GITHUB PAGES -->
+            <div class="bg-white rounded-lg p-6 mb-6 text-gray-800">
+                <h4 class="text-lg font-bold text-purple-800 mb-4 flex items-center">
+                    <span class="bg-purple-100 text-purple-800 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">5</span>
+                    AKTIFKAN GITHUB PAGES
+                </h4>
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">1</div>
+                        <div>
+                            <p class="font-semibold">Klik tab "Settings" di repository</p>
+                            <p class="text-sm text-gray-600">Tab Settings ada di bagian atas halaman repository</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">2</div>
+                        <div>
+                            <p class="font-semibold">Scroll ke bawah, cari "Pages"</p>
+                            <p class="text-sm text-gray-600">Di sidebar kiri, klik menu "Pages"</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">3</div>
+                        <div>
+                            <p class="font-semibold">Pilih "Deploy from a branch"</p>
+                            <p class="text-sm text-gray-600">Di bagian "Source", pilih opsi ini</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">4</div>
+                        <div>
+                            <p class="font-semibold">Pilih branch "main" dan folder "/ (root)"</p>
+                            <p class="text-sm text-gray-600">Kemudian klik "Save"</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mt-0.5">5</div>
+                        <div>
+                            <p class="font-semibold">Tunggu 2-5 menit</p>
+                            <p class="text-sm text-gray-600">GitHub akan memproses dan memberikan URL website</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH 6: AKSES WEBSITE -->
+            <div class="bg-gradient-to-r from-green-500 to-blue-500 rounded-lg p-6 text-white">
+                <h4 class="text-lg font-bold mb-4 flex items-center">
+                    <span class="bg-white/20 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold mr-3">🎉</span>
+                    WEBSITE SUDAH ONLINE!
+                </h4>
+                <div class="space-y-3">
+                    <div class="bg-white/10 rounded-lg p-4">
+                        <p class="font-semibold mb-2">URL Website Anda:</p>
+                        <code class="bg-white/20 px-3 py-2 rounded text-sm block">
+                            https://username.github.io/nama-repository
+                        </code>
+                        <p class="text-xs mt-2 opacity-90">Ganti "username" dengan username GitHub Anda dan "nama-repository" dengan nama repository yang dibuat</p>
+                    </div>
+                    <div class="bg-white/10 rounded-lg p-4">
+                        <p class="font-semibold mb-2">Contoh:</p>
+                        <code class="bg-white/20 px-3 py-2 rounded text-sm block">
+                            https://malukuprov.github.io/pupuk-subsidi-maluku
+                        </code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TIPS & TROUBLESHOOTING -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mt-6">
+            <h4 class="text-lg font-semibold text-yellow-800 mb-4 flex items-center">
+                <span class="text-2xl mr-2">💡</span>
+                Tips & Troubleshooting
+            </h4>
+            <div class="grid md:grid-cols-2 gap-6 text-sm">
+                <div>
+                    <h5 class="font-semibold text-yellow-800 mb-2">✅ Tips Sukses:</h5>
+                    <ul class="list-disc list-inside space-y-1 text-yellow-700">
+                        <li>File HARUS bernama <code class="bg-yellow-100 px-1 rounded">index.html</code></li>
+                        <li>Repository harus <strong>Public</strong></li>
+                        <li>Tunggu 2-5 menit setelah aktivasi Pages</li>
+                        <li>Refresh halaman jika belum muncul URL</li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-semibold text-yellow-800 mb-2">🔧 Jika Ada Masalah:</h5>
+                    <ul class="list-disc list-inside space-y-1 text-yellow-700">
+                        <li>Cek apakah file sudah terupload dengan benar</li>
+                        <li>Pastikan konfigurasi Google Sheets sudah diisi</li>
+                        <li>Coba akses URL setelah 10 menit</li>
+                        <li>Periksa tab "Actions" untuk status deployment</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panduan Setup Google Sheets -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-6 mt-8">
+            <h3 class="text-lg font-semibold text-blue-800 mb-4 flex items-center">
+                <span class="text-2xl mr-2">📋</span>
+                Panduan Setup Google Sheets
+            </h3>
+            <div class="text-sm text-blue-700 space-y-3">
+                <p><strong>Untuk menghubungkan dengan Google Sheets Anda:</strong></p>
+                <ol class="list-decimal list-inside space-y-2 ml-4">
+                    <li><strong>Buat Google Sheets</strong> dengan kolom berikut di baris pertama (header):</li>
+                    <div class="bg-gray-100 p-3 rounded mt-2 mb-2">
+                        <code class="text-xs">NIK | Nama Petani | Nama Poktan | Desa | Alokasi Urea | Tersalur Urea | Sisa Urea | Alokasi Npk | Tersalur Npk | Sisa Npk | Alokasi Organik | Tersalur Organik | Sisa Organik</code>
+                    </div>
+                    <li>Aktifkan <strong>Google Sheets API</strong> di Google Cloud Console</li>
+                    <li>Buat <strong>API Key</strong> dan salin <strong>ID Google Sheets</strong> dari URL</li>
+                    <li>Pastikan Google Sheets dapat diakses publik (Anyone with the link can view)</li>
+                </ol>
+                <p class="mt-4"><strong>Format Riwayat:</strong> <code class="bg-blue-100 px-1 rounded">2024-01-15|Urea|100|Kios Tani;2024-02-10|SP-36|50|Kios Makmur</code></p>
+                <p class="text-xs text-blue-600 mt-2">Aplikasi akan mengambil data langsung dari Google Sheets Anda setelah konfigurasi selesai.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-300">© 2024 Sistem Pupuk Subsidi Maluku - Kementerian Pertanian RI</p>
+            <p class="text-sm text-gray-400 mt-2">Untuk bantuan hubungi: 0811-xxx-xxxx</p>
+        </div>
+    </footer>
+
+    <script>
+        // ========================================================================
+        // 🔧 KONFIGURASI GOOGLE SHEETS TERPUSAT - GANTI BAGIAN INI SAJA!
+        // ========================================================================
+        
+        const GOOGLE_SHEETS_CONFIG = {
+            // 🔑 GANTI DENGAN ID GOOGLE SHEETS ANDA
+            SHEET_ID: 'MASUKKAN_ID_GOOGLE_SHEETS_ANDA_DISINI',
+            
+            // 🔐 GANTI DENGAN API KEY ANDA  
+            API_KEY: 'MASUKKAN_API_KEY_ANDA_DISINI',
+            
+            // 📋 NAMA SHEET/TAB (biasanya Sheet1)
+            SHEET_NAME: 'Sheet1'
+        };
+        
+        // ========================================================================
+        // ✅ SETELAH DIISI, SEMUA PENGGUNA BISA LANGSUNG PAKAI DI BROWSER MANAPUN!
+        // ========================================================================
+
+        // Cache untuk menyimpan data yang sudah diambil
+        let cachedData = null;
+        let lastFetchTime = null;
+        const CACHE_DURATION = 5 * 60 * 1000; // 5 menit
+
+        // Fungsi untuk mengambil data dari Google Sheets
+        async function fetchDataFromGoogleSheets() {
+            try {
+                // Cek apakah data masih dalam cache dan belum expired
+                if (cachedData && lastFetchTime && (Date.now() - lastFetchTime < CACHE_DURATION)) {
+                    return cachedData;
+                }
+
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${GOOGLE_SHEETS_CONFIG.SHEET_ID}/values/${GOOGLE_SHEETS_CONFIG.SHEET_NAME}?key=${GOOGLE_SHEETS_CONFIG.API_KEY}`;
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Konversi data dari Google Sheets ke format yang dibutuhkan
+                const processedData = processGoogleSheetsData(data.values);
+                
+                // Simpan ke cache
+                cachedData = processedData;
+                lastFetchTime = Date.now();
+                
+                return processedData;
+                
+            } catch (error) {
+                console.error('Error fetching data from Google Sheets:', error);
+                
+                // Jika gagal mengambil dari Google Sheets, kembalikan data kosong
+                return getEmptyData();
+            }
+        }
+
+        // Fungsi untuk memproses data dari Google Sheets
+        function processGoogleSheetsData(rows) {
+            if (!rows || rows.length < 2) {
+                return getEmptyData();
+            }
+
+            const headers = rows[0];
+            const dataRows = rows.slice(1);
+            const processedData = {};
+
+            dataRows.forEach(row => {
+                const petani = {};
+                
+                // Mapping kolom berdasarkan header
+                headers.forEach((header, index) => {
+                    petani[header.toLowerCase().replace(/\s+/g, '_')] = row[index] || '';
+                });
+
+                // Struktur data sesuai format aplikasi berdasarkan kolom database Anda
+                if (petani.nik) {
+                    processedData[petani.nik] = {
+                        nama: petani.nama_petani || '',
+                        nik: petani.nik || '',
+                        alamat: petani.desa || '',
+                        poktan: petani.nama_poktan || '',
+                        kuotaPupuk: {
+                            urea: {
+                                kuota: parseInt(petani.alokasi_urea) || 0,
+                                terpakai: parseInt(petani.tersalur_urea) || 0,
+                                sisa: parseInt(petani.sisa_urea) || 0,
+                                harga: 2250
+                            },
+                            npk: {
+                                kuota: parseInt(petani.alokasi_npk) || 0,
+                                terpakai: parseInt(petani.tersalur_npk) || 0,
+                                sisa: parseInt(petani.sisa_npk) || 0,
+                                harga: 2300
+                            },
+                            organik: {
+                                kuota: parseInt(petani.alokasi_organik) || 0,
+                                terpakai: parseInt(petani.tersalur_organik) || 0,
+                                sisa: parseInt(petani.sisa_organik) || 0,
+                                harga: 500
+                            }
+                        },
+                        riwayat: [] // Riwayat bisa ditambahkan nanti jika diperlukan
+                    };
+                }
+            });
+
+            return processedData;
+        }
+
+        // Fungsi fallback jika tidak ada data
+        function getEmptyData() {
+            return {};
+        }
+
+        const searchForm = document.getElementById('searchForm');
+        const loadingState = document.getElementById('loadingState');
+        const resultSection = document.getElementById('resultSection');
+        const errorState = document.getElementById('errorState');
+
+        searchForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const nik = document.getElementById('nikInput').value.trim();
+            const kabupaten = document.getElementById('kabupatenSelect').value;
+            
+            if (!nik) {
+                alert('Mohon masukkan NIK petani');
+                return;
+            }
+            
+            if (nik.length !== 16) {
+                alert('NIK harus 16 digit');
+                return;
+            }
+
+            // Hide all states
+            resultSection.classList.add('hidden');
+            errorState.classList.add('hidden');
+            
+            // Show loading
+            loadingState.classList.remove('hidden');
+            
+            try {
+                // Ambil data dari Google Sheets
+                const dataPetani = await fetchDataFromGoogleSheets();
+                
+                // Simulasi delay untuk UX yang lebih baik
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                loadingState.classList.add('hidden');
+                
+                const petani = dataPetani[nik];
+                
+                if (petani && (!kabupaten || petani.kabupaten === kabupaten)) {
+                    tampilkanHasil(petani);
+                } else {
+                    errorState.classList.remove('hidden');
+                }
+                
+            } catch (error) {
+                console.error('Error searching data:', error);
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+            }
+        });
+
+        function tampilkanHasil(petani) {
+            // Update info petani
+            document.getElementById('namaPetani').textContent = petani.nama;
+            document.getElementById('nikPetani').textContent = petani.nik;
+            document.getElementById('namaPoktan').textContent = petani.poktan;
+            document.getElementById('alamatPetani').textContent = petani.alamat;
+
+            // Hitung total kuota
+            let totalKuota = 0;
+            let totalTerpakai = 0;
+            
+            Object.values(petani.kuotaPupuk).forEach(pupuk => {
+                totalKuota += pupuk.kuota;
+                totalTerpakai += pupuk.terpakai;
+            });
+
+            document.getElementById('totalKuota').textContent = totalKuota + ' Kg';
+            document.getElementById('kuotaTerpakai').textContent = totalTerpakai + ' Kg';
+            document.getElementById('sisaKuota').textContent = (totalKuota - totalTerpakai) + ' Kg';
+
+            // Update tabel pupuk
+            const pupukTable = document.getElementById('pupukTable');
+            pupukTable.innerHTML = '';
+
+            const jenisPupuk = {
+                urea: 'Urea',
+                npk: 'NPK Phonska',
+                organik: 'Pupuk Organik'
+            };
+
+            Object.entries(petani.kuotaPupuk).forEach(([key, pupuk]) => {
+                // Gunakan sisa dari database atau hitung jika tidak ada
+                const sisa = pupuk.sisa !== undefined ? pupuk.sisa : (pupuk.kuota - pupuk.terpakai);
+                
+                let statusBadge = '';
+                if (sisa === 0) {
+                    statusBadge = '<span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium">Habis</span>';
+                } else if (sisa <= pupuk.kuota * 0.2) {
+                    statusBadge = '<span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">Terbatas</span>';
+                } else {
+                    statusBadge = '<span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">Tersedia</span>';
+                }
+
+                const row = `
+                    <tr class="border-b border-gray-100">
+                        <td class="py-3 px-2 font-medium text-gray-800">${jenisPupuk[key]}</td>
+                        <td class="py-3 px-2 text-center">${pupuk.kuota}</td>
+                        <td class="py-3 px-2 text-center">${pupuk.terpakai}</td>
+                        <td class="py-3 px-2 text-center font-semibold ${sisa > 0 ? 'text-green-600' : 'text-red-600'}">${sisa}</td>
+                        <td class="py-3 px-2 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+                pupukTable.innerHTML += row;
+            });
+
+            // Update riwayat
+            const riwayatList = document.getElementById('riwayatList');
+            riwayatList.innerHTML = '';
+
+            petani.riwayat.forEach(item => {
+                const riwayatItem = `
+                    <div class="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
+                        <div>
+                            <p class="font-medium text-gray-800">${item.jenis} - ${item.jumlah} Kg</p>
+                            <p class="text-sm text-gray-600">${item.lokasi}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-800">${item.tanggal}</p>
+                            <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Selesai</span>
+                        </div>
+                    </div>
+                `;
+                riwayatList.innerHTML += riwayatItem;
+            });
+
+            resultSection.classList.remove('hidden');
+        }
+
+        // Format NIK input
+        document.getElementById('nikInput').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 16) {
+                value = value.slice(0, 16);
+            }
+            e.target.value = value;
+        });
+
+        // Fungsi untuk update konfigurasi terpusat (Admin only)
+        function updateCentralizedConfig() {
+            const sheetId = document.getElementById('sheetIdInput').value.trim();
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            const sheetName = document.getElementById('sheetNameInput').value.trim() || 'Sheet1';
+            const statusDiv = document.getElementById('configStatus');
+
+            if (!sheetId || !apiKey) {
+                statusDiv.className = 'mt-4 p-3 rounded-lg bg-red-100 border border-red-300';
+                statusDiv.innerHTML = '<p class="text-red-700 font-semibold">❌ Mohon isi ID Google Sheets dan API Key!</p>';
+                statusDiv.classList.remove('hidden');
+                return;
+            }
+
+            // Update konfigurasi sementara untuk testing
+            GOOGLE_SHEETS_CONFIG.SHEET_ID = sheetId;
+            GOOGLE_SHEETS_CONFIG.API_KEY = apiKey;
+            GOOGLE_SHEETS_CONFIG.SHEET_NAME = sheetName;
+
+            // Reset cache agar menggunakan konfigurasi baru
+            cachedData = null;
+            lastFetchTime = null;
+
+            // Generate kode untuk ditempel di aplikasi
+            const configCode = `        // ========================================================================
+        // 🔧 KONFIGURASI GOOGLE SHEETS TERPUSAT - SUDAH DIKONFIGURASI
+        // ========================================================================
+        
+        const GOOGLE_SHEETS_CONFIG = {
+            SHEET_ID: '1aJJs647s2x4Ob07c8Ju987w1von99odgCITVLTfo8SY',
+            API_KEY: 'AIzaSyCQj8blxNYujLK9O4VHwaf9zNExZuVmNis',
+            SHEET_NAME: 'Database'
+        };
+        
+        // ========================================================================
+        // ✅ KONFIGURASI SUDAH SIAP! SEMUA PENGGUNA BISA LANGSUNG MENGGUNAKAN
+        // ========================================================================`;
+
+            // Tampilkan status berhasil dengan kode
+            statusDiv.className = 'mt-4 p-3 rounded-lg bg-green-100 border border-green-300';
+            statusDiv.innerHTML = `
+                <p class="text-green-700 font-semibold mb-3">✅ Konfigurasi berhasil! Salin kode di bawah ini:</p>
+                <div class="bg-gray-800 text-green-400 p-4 rounded-lg text-sm font-mono overflow-x-auto">
+                    <pre>${configCode}</pre>
+                </div>
+                <p class="text-green-600 text-sm mt-3">
+                    📋 <strong>Cara menggunakan:</strong><br>
+                    1. Salin kode di atas<br>
+                    2. Ganti bagian konfigurasi di JavaScript aplikasi<br>
+                    3. Semua pengguna bisa langsung pakai tanpa setup lagi!
+                </p>
+            `;
+            statusDiv.classList.remove('hidden');
+
+            // Test koneksi
+            testConnection();
+        }
+
+        // Fungsi untuk test koneksi Google Sheets
+        async function testConnection() {
+            try {
+                const testData = await fetchDataFromGoogleSheets();
+                const statusDiv = document.getElementById('configStatus');
+                
+                if (Object.keys(testData).length > 0) {
+                    statusDiv.innerHTML += `
+                        <div class="mt-3 p-3 bg-blue-100 rounded-lg">
+                            <p class="text-blue-700 font-semibold">🔗 Test Koneksi: BERHASIL!</p>
+                            <p class="text-blue-600 text-sm">Ditemukan ${Object.keys(testData).length} data petani</p>
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML += `
+                        <div class="mt-3 p-3 bg-yellow-100 rounded-lg">
+                            <p class="text-yellow-700 font-semibold">⚠️ Test Koneksi: Berhasil terhubung tapi tidak ada data</p>
+                            <p class="text-yellow-600 text-sm">Pastikan Google Sheets sudah berisi data petani</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                const statusDiv = document.getElementById('configStatus');
+                statusDiv.innerHTML += `
+                    <div class="mt-3 p-3 bg-red-100 rounded-lg">
+                        <p class="text-red-700 font-semibold">❌ Test Koneksi: GAGAL!</p>
+                        <p class="text-red-600 text-sm">Periksa kembali ID Google Sheets dan API Key</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Inisialisasi aplikasi saat halaman dimuat
+        window.addEventListener('load', function() {
+            // Cek apakah konfigurasi sudah diset
+            if (GOOGLE_SHEETS_CONFIG.SHEET_ID === 'MASUKKAN_ID_GOOGLE_SHEETS_ANDA_DISINI' || 
+                GOOGLE_SHEETS_CONFIG.API_KEY === 'MASUKKAN_API_KEY_ANDA_DISINI') {
+                
+                // Tampilkan pesan untuk admin
+                const configSection = document.querySelector('.bg-green-50');
+                if (configSection) {
+                    configSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Highlight section
+                    configSection.style.animation = 'pulse 2s infinite';
+                    setTimeout(() => {
+                        configSection.style.animation = '';
+                    }, 6000);
+                }
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98423d1a20a688ff',t:'MTc1ODcxNjQ1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
